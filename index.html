@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090812">
+<title>DRAG G — GD STUDIO</title>
+<style>
+:root{
+ --bg:#090812;--panel:#151322;--panel2:#1d1930;--purple:#a855f7;
+ --pink:#ec4899;--cyan:#39e6db;--gold:#ffd166;--text:#f7f3ff;--muted:#9891ad;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#392052 0%,#090812 55%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:white}
+.app{max-width:520px;margin:auto;padding:16px 14px 100px}
+header{display:flex;align-items:center;justify-content:space-between;margin:5px 0 18px}
+.logo{font-size:27px;font-weight:1000;letter-spacing:3px}
+.logo span{color:var(--pink)}
+.studio{font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:3px}
+.level{border:1px solid #55406d;background:#21182f;border-radius:20px;padding:8px 12px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
+.stat{background:#171426;border:1px solid #302642;border-radius:13px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:17px;margin-top:5px}
+.stat small{font-size:10px;color:var(--muted)}
+.hero{border:1px solid #70418d;border-radius:20px;padding:18px;background:linear-gradient(135deg,#321b46,#17172c 65%,#102d38);position:relative;overflow:hidden;margin-bottom:15px}
+.hero:after{content:"✦";position:absolute;right:24px;top:15px;font-size:90px;color:#ffffff12}
+.hero h2{margin:0 0 7px;font-size:22px}
+.hero p{font-size:12px;color:#c9bbd8;line-height:1.5;margin:0;max-width:80%}
+.section{display:none}
+.section.active{display:block;animation:appear .25s ease}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.heading{font-size:18px;font-weight:800;margin:20px 0 12px}
+.card{background:linear-gradient(145deg,#1b172b,#12111e);border:1px solid #302842;border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plant{display:flex;align-items:center;gap:12px}
+.plant-icon{width:55px;height:55px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#34204a,#192f39);font-size:30px}
+.plant h3{margin:0 0 5px;font-size:14px}
+.plant small{color:var(--muted);font-size:11px}
+.tag{font-size:9px;color:var(--cyan);letter-spacing:1px}
+.btn{background:linear-gradient(100deg,#8b35d5,#d23e9c);padding:11px 14px;border-radius:11px;font-weight:700;font-size:12px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.secondary{background:#29233b;border:1px solid #514064}
+.btn.cyan{background:linear-gradient(100deg,#087e82,#27bcae)}
+.progress{height:6px;border-radius:10px;background:#302a3b;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));width:0%;transition:width .3s}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#100e1bed;border-top:1px solid #302842;display:flex;justify-content:center;gap:0;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5;backdrop-filter:blur(15px)}
+.nav button{flex:1;max-width:105px;background:none;color:var(--muted);font-size:10px;padding:7px 1px}
+.nav button span{display:block;font-size:20px;margin-bottom:4px}
+.nav button.active{color:var(--cyan)}
+.notice{font-size:11px;color:var(--muted);line-height:1.5}
+.badge{font-size:9px;padding:5px 8px;border-radius:20px;background:#302344;color:#e9a5ff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid .card{margin:0}
+.collection-icon{font-size:30px;margin-bottom:8px}
+.locked{opacity:.48;filter:grayscale(.8)}
+.reward{color:var(--gold);font-size:12px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#29203a;border:1px solid #8e55b3;border-radius:12px;padding:12px 17px;font-size:12px;z-index:20;display:none;max-width:90%;text-align:center}
+input{width:100%;background:#0d0b16;color:white;border:1px solid #443453;border-radius:10px;padding:12px;margin:7px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><div class="logo">DRAG <span>G</span></div><div class="studio">GD STUDIO ORIGINAL GAME</div></div>
+ <div class="level">УРОВЕНЬ <b id="level">1</b></div>
+</header>
+
+<div class="stats">
+ <div class="stat"><small>💰 КРЕДИТЫ</small><b id="money">500</b></div>
+ <div class="stat"><small>⚡ ЭНЕРГИЯ</small><b id="energy">100</b></div>
+ <div class="stat"><small>⭐ ОПЫТ</small><b id="xp">0</b></div>
+</div>
+
+<div class="hero">
+ <h2 id="heroTitle">Твоя история начинается</h2>
+ <p id="heroText">Создай собственную фантастическую империю. Открывай редкие виды, развивай базу и поднимай свою репутацию.</p>
+</div>
+
+<section class="section active" id="base">
+ <div class="heading">🏠 ТВОЯ БАЗА</div>
+ <div class="card">
+  <div class="row"><b>Комплекс GD</b><span class="badge" id="baseRank">НОВИЧОК</span></div>
+  <p class="notice">Твоя первая база. Здесь начинается развитие твоей коллекции и бизнеса.</p>
+  <div class="progress"><i id="xpbar"></i></div>
+  <div class="row"><small class="notice" id="xptext">0 / 100 XP</small><small class="notice">Следующий уровень</small></div>
+ </div>
+ <div class="heading">📌 БЫСТРЫЕ ДЕЙСТВИЯ</div>
+ <div class="grid">
+  <div class="card"><div class="collection-icon">🌱</div><b>Теплица</b><p class="notice">Открывай новые фантазийные виды.</p><button class="btn" onclick="showTab('greenhouse')">Открыть</button></div>
+  <div class="card"><div class="collection-icon">🏙️</div><b>Город</b><p class="notice">Выполняй задания и получай награды.</p><button class="btn secondary" onclick="showTab('city')">Открыть</button></div>
+ </div>
+ <div class="heading">🎯 ТВОЯ ЦЕЛЬ</div>
+ <div class="card"><b>Собери первую коллекцию</b><p class="notice">Открой 3 разных вида фантазийных растений.</p><div class="progress"><i id="goalbar"></i></div><small id="goaltext" class="notice">0 / 3 открыто</small></div>
+</section>
+
+<section class="section" id="greenhouse">
+ <div class="heading">🌿 ФАНТАСТИЧЕСКАЯ ТЕПЛИЦА</div>
+ <p class="notice">Выбирай необычные растения, трать энергию и собирай фантазийные плоды. Игровые виды полностью вымышлены.</p>
+ <div id="growSlots"></div>
+ <div class="heading">🧬 КАТАЛОГ ВИДОВ</div>
+ <div id="plantCatalog"></div>
+</section>
+
+<section class="section" id="market">
+ <div class="heading">💎 РЫНОК</div>
+ <div class="card">
+  <div class="row"><b>Обмен ресурсов</b><span class="badge">ИГРОВОЙ РЫНОК</span></div>
+  <p class="notice">Обменивай собранные фантазийные кристаллы на кредиты.</p>
+  <div class="row"><span>💠 Кристаллы: <b id="crystals">0</b></span><button class="btn cyan" onclick="sell()">Обменять всё</button></div>
+ </div>
+ <div class="heading">🏗️ УЛУЧШЕНИЯ БАЗЫ</div>
+ <div id="upgrades"></div>
+</section>
+
+<section class="section" id="city">
+ <div class="heading">🏙️ ГОРОД И ЗАДАНИЯ</div>
+ <div class="card">
+  <div class="row"><b>Первый контракт</b><span class="badge">СТАРТ</span></div>
+  <p class="notice">Открой 3 вида растений и получи награду за исследование.</p>
+  <div class="row"><span class="reward">+250 кредитов · +50 XP</span><button class="btn" id="missionBtn" onclick="claimMission()">Получить</button></div>
+ </div>
+ <div class="card">
+  <div class="row"><b>Коллекционер</b><span class="badge">КОЛЛЕКЦИЯ</span></div>
+  <p class="notice">Открой 5 разных видов.</p>
+  <div class="row"><span class="reward">+400 кредитов · +80 XP</span><button class="btn" id="mission2Btn" onclick="claimMission2()">Получить</button></div>
+ </div>
+ <div class="heading">🏆 ДОСТИЖЕНИЯ</div>
+ <div id="achievements"></div>
+</section>
+
+<section class="section" id="profile">
+ <div class="heading">👤 ПРОФИЛЬ ИГРОКА</div>
+ <div class="card">
+  <div class="row"><b>GD STUDIO ID</b><span class="badge">DRAG G 1.0</span></div>
+  <p class="notice">Уровень: <b id="profileLevel">1</b><br>Открыто видов: <b id="profilePlants">0</b><br>Всего собрано кристаллов: <b id="profileCrystals">0</b></p>
+ </div>
+ <div class="card">
+  <b>💾 Сохранение</b>
+  <p class="notice">Прогресс автоматически сохраняется на этом устройстве в браузере.</p>
+  <button class="btn secondary" onclick="exportSave()">Экспорт сохранения</button>
+  <button class="btn secondary" onclick="document.getElementById('importFile').click()">Импорт сохранения</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSave(event)">
+  <button class="btn secondary" onclick="resetGame()" style="margin-top:8px">Начать заново</button>
+ </div>
+ <div class="card">
+  <b>🌐 Язык</b>
+  <p class="notice">Текущая версия: русский интерфейс.</p>
+  <small class="notice">Разработчик: GD STUDIO</small>
+ </div>
+</section>
+</div>
+
+<div class="nav">
+ <button class="active" onclick="showTab('base',this)"><span>🏠</span>База</button>
+ <button onclick="showTab('greenhouse',this)"><span>🌿</span>Теплица</button>
+ <button onclick="showTab('market',this)"><span>💎</span>Рынок</button>
+ <button onclick="showTab('city',this)"><span>🏙️</span>Город</button>
+ <button onclick="showTab('profile',this)"><span>👤</span>Профиль</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const species=[
+ {id:0,name:"Лунный мох",icon:"🌙",rarity:"Обычный",cost:50,time:12,value:35,desc:"Мягкое сияние ночного сада."},
+ {id:1,name:"Неонова",icon:"💜",rarity:"Обычный",cost:70,time:15,value:48,desc:"Пульсирующий фиолетовый цвет."},
+ {id:2,name:"Кристаллия",icon:"💎",rarity:"Редкий",cost:110,time:20,value:85,desc:"Лепестки из сияющих кристаллов."},
+ {id:3,name:"Аквамарис",icon:"🩵",rarity:"Редкий",cost:140,time:22,value:105,desc:"Холодное голубое свечение."},
+ {id:4,name:"Солнечный шар",icon:"☀️",rarity:"Редкий",cost:160,time:25,value:125,desc:"Тёплый свет внутри бутона."},
+ {id:5,name:"Плазмолист",icon:"⚡",rarity:"Эпический",cost:220,time:28,value:180,desc:"Энергия древней плазмы."},
+ {id:6,name:"Звёздная пыль",icon:"✨",rarity:"Эпический",cost:250,time:30,value:205,desc:"Собирает свет далёких миров."},
+ {id:7,name:"Аметист",icon:"🔮",rarity:"Эпический",cost:290,time:34,value:240,desc:"Редкий фиолетовый минерал."},
+ {id:8,name:"Драконит",icon:"🐉",rarity:"Эпический",cost:340,time:38,value:280,desc:"Легенда старых коллекционеров."},
+ {id:9,name:"Северное сияние",icon:"🌌",rarity:"Легендарный",cost:400,time:42,value:350,desc:"Цвета полярного неба."},
+ {id:10,name:"Фантом",icon:"👻",rarity:"Редкий",cost:150,time:24,value:115,desc:"Полупрозрачный фантазийный вид."},
+ {id:11,name:"Рубиновый сад",icon:"❤️",rarity:"Эпический",cost:310,time:35,value:255,desc:"Алое сияние редких лепестков."},
+ {id:12,name:"Морская звезда",icon:"⭐",rarity:"Обычный",cost:85,time:17,value:60,desc:"Светится под водой."},
+ {id:13,name:"Облачный цветок",icon:"☁️",rarity:"Обычный",cost:90,time:18,value:65,desc:"Лёгкий, как облако."},
+ {id:14,name:"Теневой ирис",icon:"🪻",rarity:"Редкий",cost:180,time:25,value:140,desc:"Меняет оттенок в темноте."},
+ {id:15,name:"Золотой бутон",icon:"🌟",rarity:"Легендарный",cost:500,time:48,value:450,desc:"Самый желанный экземпляр."},
+ {id:16,name:"Космический гриб",icon:"🍄",rarity:"Эпический",cost:300,time:33,value:250,desc:"Растёт в вымышленном космосе."},
+ {id:17,name:"Радужный папоротник",icon:"🌈",rarity:"Редкий",cost:190,time:26,value:150,desc:"Семь цветов в одном листе."},
+ {id:18,name:"Метеоритный цветок",icon:"☄️",rarity:"Легендарный",cost:550,time:52,value:500,desc:"Прибыл из далёкой галактики."},
+ {id:19,name:"Корона Галактики",icon:"👑",rarity:"Легендарный",cost:700,time:60,value:650,desc:"Вершина коллекции DRAG G."}
+];
+const defaults=()=>({money:500,energy:100,xp:0,crystals:0,totalCrystals:0,level:1,unlocked:[0],slots:[null,null],claimed:false,claimed2:false,upgrades:0,capacity:2});
+let S;
+try{S=JSON.parse(localStorage.getItem("dragGSave_v1"))||defaults()}catch(e){S=defaults()}
+function save(){localStorage.setItem("dragGSave_v1",JSON.stringify(S));render()}
+function fmt(n){return Math.floor(n).toLocaleString("ru-RU")}
+function toast(t){let e=document.getElementById("toast");e.textContent=t;e.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.style.display="none",2200)}
+function addXP(n){S.xp+=n;while(S.xp>=S.level*100){S.xp-=S.level*100;S.level++;S.money+=100;toast("Новый уровень! +100 кредитов")}}
+function showTab(id,btn){document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");else{let b=[...document.querySelectorAll(".nav button")].find(x=>x.getAttribute("onclick").includes("'"+id+"'"));if(b)b.classList.add("active")}}
+function unlock(id){if(S.unlocked.includes(id))return;let p=species[id];if(S.money<p.cost){toast("Недостаточно кредитов");return}S.money-=p.cost;S.unlocked.push(id);addXP(15);toast("Открыт новый вид: "+p.name);save()}
+function startGrow(id,slot){let p=species[id];if(S.slots[slot]){toast("Это место занято");return}if(S.energy<10){toast("Недостаточно энергии");return}S.energy-=10;S.slots[slot]={id,start:Date.now(),end:Date.now()+p.time*1000};save();toast("Начато фантазийное выращивание")}
+function harvest(slot){let g=S.slots[slot];if(!g)return;if(Date.now()<g.end){toast("Ещё не готово");return}let p=species[g.id];let amount=p.value+S.upgrades*10;S.crystals+=amount;S.totalCrystals+=amount;S.slots[slot]=null;addXP(20);S.energy=Math.min(100,S.energy+5);save();toast("Собрано 💠 "+amount+" кристаллов")}
+function sell(){if(S.crystals<=0){toast("Пока нечего обменивать");return}let earned=S.crystals*2;S.money+=earned;S.crystals=0;addXP(10);save();toast("Получено "+fmt(earned)+" кредитов")}
+function upgrade(){let cost=250+S.upgrades*200;if(S.money<cost){toast("Не хватает кредитов");return}S.money-=cost;S.upgrades++;S.capacity=Math.min(4,2+Math.floor(S.upgrades/2));addXP(30);save();toast("База улучшена!")}
+function claimMission(){if(S.claimed||S.unlocked.length<3)return;S.claimed=true;S.money+=250;addXP(50);save();toast("Контракт выполнен!")}
+function claimMission2(){if(S.claimed2||S.unlocked.length<5)return;S.claimed2=true;S.money+=400;addXP(80);save();toast("Коллекционер!")}
+function render(){
+ document.getElementById("money").textContent=fmt(S.money);
+ document.getElementById("energy").textContent=fmt(S.energy);
+ document.getElementById("xp").textContent=fmt(S.xp);
+ document.getElementById("level").textContent=S.level;
+ document.getElementById("crystals").textContent=fmt(S.crystals);
+ document.getElementById("profileLevel").textContent=S.level;
+ document.getElementById("profilePlants").textContent=S.unlocked.length;
+ document.getElementById("profileCrystals").textContent=fmt(S.totalCrystals);
+ document.getElementById("baseRank").textContent=S.level<3?"НОВИЧОК":S.level<6?"ИССЛЕДОВАТЕЛЬ":"МАСТЕР";
+ let need=S.level*100;document.getElementById("xpbar").style.width=(S.xp/need*100)+"%";document.getElementById("xptext").textContent=S.xp+" / "+need+" XP";
+ document.getElementById("goalbar").style.width=Math.min(100,S.unlocked.length/3*100)+"%";document.getElementById("goaltext").textContent=Math.min(3,S.unlocked.length)+" / 3 открыто";
+ document.getElementById("missionBtn").disabled=S.claimed||S.unlocked.length<3;document.getElementById("missionBtn").textContent=S.claimed?"Выполнено":S.unlocked.length<3?"Нужно 3 вида":"Получить";
+ document.getElementById("mission2Btn").disabled=S.claimed2||S.unlocked.length<5;document.getElementById("mission2Btn").textContent=S.claimed2?"Выполнено":S.unlocked.length<5?"Нужно 5 видов":"Получить";
+ document.getElementById("growSlots").innerHTML=Array.from({length:S.capacity},(_,i)=>{let g=S.slots[i];if(!g)return `<div class="card"><div class="row"><b>Свободное место ${i+1}</b><span class="badge">ПУСТО</span></div><p class="notice">Выбери открытый вид ниже, чтобы начать.</p></div>`;let p=species[g.id],done=Date.now()>=g.end,pct=Math.min(100,(Date.now()-g.start)/(g.end-g.start)*100);return `<div class="card"><div class="row"><div class="plant"><div class="plant-icon">${p.icon}</div><div><h3>${p.name}</h3><small>${done?"Готово к сбору":"Фантазийный цикл"}</small></div></div><span class="badge">${done?"ГОТОВО":"РАСТЁТ"}</span></div><div class="progress"><i style="width:${pct}%"></i></div><div class="row"><small class="notice">${done?"Можно собирать":Math.max(0,Math.ceil((g.end-Date.now())/1000))+" сек."}</small><button class="btn ${done?"cyan":"secondary"}" ${done?"":"disabled"} onclick="harvest(${i})">${done?"Собрать":"Ожидание"}</button></div></div>`}).join("");
+ document.getElementById("plantCatalog").innerHTML=species.map(p=>{let own=S.unlocked.includes(p.id);return `<div class="card ${own?"":"locked"}"><div class="row"><div class="plant"><div class="plant-icon">${p.icon}</div><div><h3>${p.name}</h3><small>${p.desc}</small><br><span class="tag">${p.rarity.toUpperCase()}</span></div></div>${own?'<span class="badge">ОТКРЫТ</span>':`<button class="btn" onclick="unlock(${p.id})">${p.cost} 💰</button>`}</div>${own?`<div class="row" style="margin-top:12px"><small class="notice">Цикл: ${p.time} сек. · Награда: ${p.value} 💠</small><button class="btn secondary" onclick="startGrow(${p.id},${S.slots.findIndex(x=>x===null)})" ${S.slots.every(x=>x!==null)?"disabled":""}>Запустить</button></div>`:""}</div>`}).join("");
+ document.getElementById("upgrades").innerHTML=`<div class="card"><div class="row"><div><b>Улучшить комплекс</b><p class="notice">Увеличивает награду за сбор и постепенно открывает дополнительные места.</p></div><div class="plant-icon">🏗️</div></div><div class="row"><small class="notice">Уровень улучшения: ${S.upgrades}</small><button class="btn" onclick="upgrade()">Улучшить · ${250+S.upgrades*200} 💰</button></div></div>`;
+ document.getElementById("achievements").innerHTML=[["🌱","Первый росток",S.unlocked.length>=1],["🧬","Три открытия",S.unlocked.length>=3],["🏆","Коллекционер",S.unlocked.length>=5],["💎","Первый обмен",S.totalCrystals>0],["⭐","Уровень 5",S.level>=5]].map(a=>`<div class="card row"><span>${a[0]} ${a[1]}</span><span class="badge">${a[2]?"ПОЛУЧЕНО":"ЗАКРЫТО"}</span></div>`).join("");
+}
+function exportSave(){let blob=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="drag-g-save.json";a.click();URL.revokeObjectURL(a.href);toast("Файл сохранения подготовлен")}
+function importSave(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.unlocked)||typeof x.money!=="number")throw 0;S={...defaults(),...x};save();toast("Сохранение загружено")}catch(err){toast("Файл сохранения не подходит")}};r.readAsText(f)}
+function resetGame(){if(!confirm("Удалить весь прогресс и начать заново?"))return;S=defaults();save();toast("Новая игра начата")}
+setInterval(()=>{let changed=false;S.energy=Math.min(100,S.energy+1/60);changed=true;S.slots.forEach(g=>{if(g&&Date.now()>=g.end)changed=true});if(changed)render()},1000);
+render();
+</script>
+</body>
+</html>
